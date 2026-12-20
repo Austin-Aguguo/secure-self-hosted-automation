@@ -16,4 +16,3 @@ read as more than the evidence supports.
 | No power-loss test | Battery and file-system behaviour after a cut are assumed | Pull the charger and battery, then run the reboot gate |
 | No independent security assessment | All testing is the owner's own | Out of scope for a personal system |
 | Scripted acceptance checks in [tests/gates](../tests/gates/) have not been run against the live system | They are reconstructions of manual tests | Run them on the host |
-| Portfolio CI has not yet run on GitHub | The sandbox and PostgreSQL 17 jobs are unverified until the first run | First push |

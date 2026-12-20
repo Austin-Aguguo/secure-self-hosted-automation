@@ -23,17 +23,20 @@ Header names and some service names are generic: adjust them to the deployed one
 Checks of this repository's own code, with disposable fixtures and dummy credentials. They never
 touch the live system. CI runs them all ([workflow](../.github/workflows/portfolio-checks.yml)).
 
-| Check | Verified locally (20 Dec 2026) | In CI |
+| Check | Locally (20 Dec 2026) | GitHub Actions, first run (20 Dec 2026) |
 |---|---|---|
-| Shell syntax and ShellCheck (style level) on every script | Passed | Defined |
-| Both Compose files validate | Passed | Defined |
-| Repository links and anchors resolve | Passed | Defined |
-| Every code file declares its provenance and matches the register | Passed | Defined |
-| No credentials or live identifiers (platform rules) | Passed | Defined |
-| gitleaks over the files | Passed (no history yet) | Defined, full history |
-| PostgreSQL access-control suite (27 checks) | Passed on PostgreSQL 16 | Defined, on PostgreSQL 17 |
-| Diagrams render in both themes | Passed (mermaid-cli 12.2.0) | Defined |
-| Disposable sandbox end to end | Stub services passed on loopback; full run **not possible here** (no container registry access) | Defined; first run pending |
+| Shell syntax and ShellCheck (style level) on every script | Passed (ShellCheck 0.12.0) | Failed: see note |
+| Both Compose files validate | Passed | Not reached: see note |
+| Repository links and anchors resolve | Passed | Not reached: see note |
+| Every code file declares its provenance and matches the register | Passed | Not reached: see note |
+| No credentials or live identifiers (platform rules) | Passed | Not reached: see note |
+| gitleaks | Passed | Passed, full history |
+| PostgreSQL access-control suite (27 checks) | Passed on PostgreSQL 16 | Passed on PostgreSQL 17 |
+| Diagrams render in both themes | Passed (mermaid-cli 12.2.0) | Passed |
+| Disposable sandbox end to end | Stub services passed on loopback; full run not possible (no container registry access) | Passed |
 
-"Defined" means the job exists and has not yet run on GitHub. Add a status badge only after the
-first green run.
+**Note on the first run.** The runner's ShellCheck (0.9.0) flagged two style notes that the newer
+0.12.0 used locally does not: an `A && B || C` shortcut in `deploy/versioned-swap.sh`, and a
+function called only from a trap in the sandbox script. The static job stops at its first failing
+step, so the checks after ShellCheck did not run. Both notes were fixed, and every script now
+passes on ShellCheck 0.9.0 and 0.12.0; the latest result is on the repository's Actions tab.

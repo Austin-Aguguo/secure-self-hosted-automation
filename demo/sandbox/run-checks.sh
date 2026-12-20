@@ -7,7 +7,7 @@ cd "$(dirname "$0")" || exit 1
 compose() { docker compose -f compose.yml "$@"; }
 status=0
 
-# shellcheck disable=SC2329  # invoked by the EXIT trap
+# shellcheck disable=SC2317,SC2329  # invoked by the EXIT trap (code differs by ShellCheck version)
 cleanup() { compose --profile checks down -v --remove-orphans >/dev/null 2>&1 || true; }
 trap cleanup EXIT
 

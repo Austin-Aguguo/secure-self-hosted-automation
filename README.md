@@ -67,9 +67,9 @@ Two kinds of verification, kept apart throughout:
 - **Portfolio validation** of the code published here: shell linting, Compose validation, link
   and provenance checks, an identifier and secret scan, a 27-check PostgreSQL access-control
   suite, diagram rendering, and a disposable [sandbox](demo/sandbox/) that reproduces the
-  isolation design with synthetic services. All ran locally on 20 Dec 2026 except the full
-  sandbox; the GitHub Actions [workflow](.github/workflows/portfolio-checks.yml) has not yet
-  had its first run. Status per check: [tests/README.md](tests/README.md).
+  isolation design with synthetic services. They run on every push in GitHub
+  [Actions](.github/workflows/portfolio-checks.yml); on the first run, on 20 Dec 2026, the full
+  sandbox and the PostgreSQL 17 suite both passed. Status per check: [tests/README.md](tests/README.md).
 
 **Provenance.** The live system's files are private. The code here is *reconstructed* from the
 written build record, *adapted* from source text in it, or *illustrative*; every file says which,

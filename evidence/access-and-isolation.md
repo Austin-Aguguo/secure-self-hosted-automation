@@ -66,4 +66,4 @@ SSH password and keyboard-interactive login disabled; a forced password attempt 
 The disposable [sandbox](../demo/sandbox/) reproduces the trust-boundary and isolation behaviour
 with synthetic services. Its stand-in gateway was run on two loopback addresses on 20 Dec 2026:
 each listener answered only on its own address, with the expected 200/401/403 results. The full
-sandbox, with Docker networks, runs in CI; see [tests/README.md](../tests/README.md) for its status.
+sandbox, with real Docker networks, passed in CI on 20 Dec 2026 ([tests/README.md](../tests/README.md)).

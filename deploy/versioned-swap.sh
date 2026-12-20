@@ -21,10 +21,13 @@ current_version() { cat "$folder/VERSION" 2>/dev/null || echo unknown; }
 case "$action" in
 deploy)
   new_version="${3:?new version}"; src="${4:?unpacked new files}"
-  [ -f "$src/VERSION" ] && [ "$(cat "$src/VERSION")" = "$new_version" ] \
-    || { echo "VERSION in $src does not say $new_version" >&2; exit 1; }
+  if [ ! -f "$src/VERSION" ] || [ "$(cat "$src/VERSION")" != "$new_version" ]; then
+    echo "VERSION in $src does not say $new_version" >&2; exit 1
+  fi
   old="$folder.$(current_version)"
-  [ -e "$old" ] && { echo "$old already exists; refusing to overwrite a kept copy" >&2; exit 1; }
+  if [ -e "$old" ]; then
+    echo "$old already exists; refusing to overwrite a kept copy" >&2; exit 1
+  fi
   mv "$folder" "$old"
   cp -a "$src" "$folder"
   chmod -R a+rX "$folder"       # the container runs as uid 1000 and reads it read-only

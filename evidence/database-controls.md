@@ -34,4 +34,4 @@ normally with SCRAM-SHA-256. That test ran in an isolated test environment, not 
 negative checks of the same patterns against the published template. On 20 Dec 2026 it passed
 27/27 on a disposable PostgreSQL 16 instance. Deliberately weakening two controls (re-granting
 `CONNECT` to `PUBLIC`, disabling the append-only trigger) made the matching checks fail, so the
-tests can detect the failures they claim to. CI runs the same suite on PostgreSQL 17.
+tests can detect the failures they claim to. The same suite passed on PostgreSQL 17 in CI on 20 Dec 2026.

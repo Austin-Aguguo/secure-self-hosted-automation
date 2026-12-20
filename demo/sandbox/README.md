@@ -36,6 +36,5 @@ runs every check; and removes everything it created.
 ## Status
 The stand-in services were tested on two loopback addresses on 20 Dec 2026: each listener
 answered only on its own address with the expected codes, and the gateway refused to bind
-`0.0.0.0`. The Compose file validates. A full run needs Docker Hub, which was not reachable from
-the environment where this repository was assembled, so the first end-to-end run is the CI
-`sandbox` job.
+`0.0.0.0`. The full sandbox, with real Docker networks, first ran end to end in the CI `sandbox`
+job on 20 Dec 2026, and every check passed.

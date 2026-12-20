@@ -16,7 +16,7 @@ jobs:
     name: Static checks (shell, compose, links, provenance, identifiers)
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: Shell syntax
         run: find . -name '*.sh' -print0 | xargs -0 -n1 bash -n
       - name: ShellCheck
@@ -36,7 +36,7 @@ jobs:
     name: Secret scan of full history (gitleaks)
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           fetch-depth: 0
       - name: Install gitleaks
@@ -68,7 +68,7 @@ jobs:
       APP_PW: ci-app-dummy
       GW_PW: ci-gw-dummy
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - run: bash postgres/tests/setup.sh
       - run: bash postgres/tests/run-access-tests.sh
 
@@ -76,8 +76,8 @@ jobs:
     name: Mermaid sources render
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
           node-version: "22"
       - run: npm install -g @mermaid-js/mermaid-cli@12.2.0
@@ -88,5 +88,5 @@ jobs:
     name: Disposable sandbox (isolation, trust boundary, hardening, SQL)
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - run: bash demo/sandbox/run-checks.sh
