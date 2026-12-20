@@ -1,0 +1,15 @@
+# Provenance: reconstructed. One run does the encrypted dump, then the config snapshot.
+# Install: /etc/systemd/system/platform-backup.service
+# Run by hand: sudo systemctl start platform-backup.service
+# Note: `systemctl status` exits 3 for a finished one-shot unit; scripts that call it under
+# `set -e` need `|| true`.
+
+[Unit]
+Description=Platform backup: encrypted off-site dump, then private config snapshot
+Wants=network-online.target
+After=network-online.target docker.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/platform-backup
+ExecStart=/usr/local/sbin/platform-config-backup

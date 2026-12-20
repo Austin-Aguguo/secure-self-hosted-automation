@@ -1,0 +1,24 @@
+# Secrets and real configuration never enter this repository
+.env
+*.env
+.env.*
+!.env.example
+*.conf
+!*.conf.example
+!host/**/*.conf
+*.pem
+*.key
+id_*
+rclone.conf
+
+# Backups, dumps and data
+*.age
+*.sql.gz
+*.dump
+*.tar.gz
+*-data/
+
+# Local tooling
+node_modules/
+*.png
+.DS_Store

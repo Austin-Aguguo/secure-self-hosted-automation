@@ -1,0 +1,14 @@
+
+    %% Provenance: illustrative. Dark-mode colours, appended by render.sh.
+    classDef who fill:#0c2d6b,stroke:#4493f8,color:#e6edf3
+    classDef gate fill:#3b2e00,stroke:#d29922,color:#e6edf3
+    classDef work fill:#033a16,stroke:#3fb950,color:#e6edf3
+    classDef data fill:#271052,stroke:#ab7df8,color:#e6edf3
+    classDef ext fill:#161b22,stroke:#8b949e,color:#e6edf3
+    classDef safe fill:#490202,stroke:#f85149,color:#e6edf3
+    classDef custody fill:#3b2e00,stroke:#d29922,color:#e6edf3
+    classDef store fill:#0c2d6b,stroke:#4493f8,color:#e6edf3
+    classDef verify fill:#033a16,stroke:#3fb950,color:#e6edf3
+    classDef legend fill:#0d1117,stroke:#30363d,color:#e6edf3
+
+    classDef invisible fill:none,stroke:none

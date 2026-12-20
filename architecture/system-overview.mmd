@@ -1,0 +1,43 @@
+%% System overview: what the platform does, for a reader with no infrastructure background.
+%% Detail: docs/architecture.md. Render with architecture/render.sh.
+flowchart TB
+    subgraph WHO["Who can reach it"]
+        direction LR
+        OWNER["Owner's devices<br/>private network, identity checked"]
+        HOOKS["Internet services<br/>one path, secret required"]
+    end
+
+    subgraph PLATFORM["Secure Self-Hosted Automation Platform<br/>one 4 GB laptop, no open router ports"]
+        direction TB
+        GATE["Access gate<br/>who gets in, and to what"]
+        subgraph RUN["Workloads, each fenced off from the others"]
+            direction LR
+            ENGINE["Automation<br/>engine"]
+            APPA["Workload A<br/>app gateway"]
+            APPB["Workload B<br/>sync service"]
+        end
+        DATA["Separate data per workload<br/>own database or own files"]
+    end
+
+    subgraph BELOW[" "]
+        direction LR
+        OUT["Outside services it calls<br/>AI, SaaS, phone notifications"]
+        BACKUP["Nightly encrypted<br/>off-site backups, restores tested"]
+        WATCH["Uptime monitor<br/>and failure alerts"]
+    end
+
+    OWNER --> GATE
+    HOOKS --> GATE
+    GATE --> ENGINE & APPA & APPB
+    ENGINE & APPA & APPB --> DATA
+    DATA --> BACKUP
+    PLATFORM --> OUT
+    PLATFORM -.- WATCH
+
+    class OWNER,HOOKS who
+    class GATE gate
+    class ENGINE,APPA,APPB work
+    class DATA data
+    class OUT ext
+    class BACKUP,WATCH safe
+    class BELOW invisible

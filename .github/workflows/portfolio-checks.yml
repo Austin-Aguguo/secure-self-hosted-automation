@@ -1,0 +1,92 @@
+# Provenance: illustrative. Validates this public repository only. It never touches the live
+# platform: no secrets, no private domains, no access to the owner's network. Every
+# credential used below is a dummy created for a disposable container.
+name: portfolio-checks
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  static:
+    name: Static checks (shell, compose, links, provenance, identifiers)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Shell syntax
+        run: find . -name '*.sh' -print0 | xargs -0 -n1 bash -n
+      - name: ShellCheck
+        run: find . -name '*.sh' -print0 | xargs -0 shellcheck -x -S style
+      - name: Compose files are valid
+        run: |
+          docker compose -f compose/compose.yml --env-file compose/.env.example config --quiet
+          docker compose -f demo/sandbox/compose.yml --profile checks config --quiet
+      - name: Repository links and anchors
+        run: python3 tests/portfolio/check_links.py
+      - name: Every code file declares its provenance
+        run: python3 tests/portfolio/check_provenance.py
+      - name: No credentials or live identifiers (platform-specific rules)
+        run: python3 tests/portfolio/scan_secrets.py
+
+  gitleaks:
+    name: Secret scan of full history (gitleaks)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Install gitleaks
+        env:
+          GITLEAKS_VERSION: 8.28.0
+        run: |
+          curl -fsSL -o gl.tgz "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          tar -xzf gl.tgz gitleaks && sudo mv gitleaks /usr/local/bin/
+      - name: Scan
+        run: gitleaks git --redact --verbose .
+
+  sql-access-control:
+    name: PostgreSQL access-control tests (disposable database)
+    runs-on: ubuntu-24.04
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_PASSWORD: ci-admin-dummy
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 2s --health-retries 30
+    env:
+      PGHOST: localhost
+      PGPORT: "5432"
+      PGUSER: postgres
+      PGPASSWORD: ci-admin-dummy
+      ORCH_PW: ci-orch-dummy
+      APP_PW: ci-app-dummy
+      GW_PW: ci-gw-dummy
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash postgres/tests/setup.sh
+      - run: bash postgres/tests/run-access-tests.sh
+
+  diagrams:
+    name: Mermaid sources render
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: npm install -g @mermaid-js/mermaid-cli@12.2.0
+      - name: Render every diagram in both themes
+        run: bash architecture/render.sh
+
+  sandbox:
+    name: Disposable sandbox (isolation, trust boundary, hardening, SQL)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash demo/sandbox/run-checks.sh

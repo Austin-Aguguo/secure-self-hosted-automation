@@ -1,0 +1,139 @@
+# Provenance: illustrative. A disposable, synthetic copy of the platform's isolation design.
+# It shares nothing with the live system: no real code, data, names, keys or network access.
+# Every credential below is a dummy, published on purpose.
+#
+#   demo/sandbox/run-checks.sh        bring it up, run every check, tear it down
+#
+# Differences from the real platform, by design:
+#   - no overlay network: nothing replaces identity headers, so host-side requests can set them
+#   - stand-in services written for this sandbox replace the orchestrator and the workloads
+#   - plain postgres:17-alpine instead of the pgvector build
+
+name: ssa-sandbox
+
+x-hardened-workload: &hardened-workload
+  user: node
+  read_only: true
+  tmpfs:
+    - /tmp:size=8m
+  cap_drop: [ALL]
+  security_opt:
+    - no-new-privileges:true
+  init: true
+  mem_limit: 128m
+  cpus: 0.5
+  restart: unless-stopped
+
+x-dummy-secrets: &dummy-secrets
+  POSTGRES_PASSWORD: sandbox-admin-dummy
+  ORCHESTRATOR_DB_PASSWORD: sandbox-orch-dummy
+  APP_PW: sandbox-app-dummy
+  GW_PW: sandbox-gw-dummy
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment: *dummy-secrets
+    volumes:
+      - ../../postgres/initdb/01-orchestrator-db.sh:/docker-entrypoint-initdb.d/01-orchestrator-db.sh:ro
+      - ./initdb/02-tenant-template.sh:/docker-entrypoint-initdb.d/02-tenant-template.sh:ro
+      - ../../postgres/tenant-template:/tenant-template:ro
+    networks: [default, wa_internal]
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "postgres", "-d", "tenant_a"]
+      interval: 3s
+      retries: 40
+
+  workload-a-gateway:
+    <<: *hardened-workload
+    image: node:24-alpine
+    command: ["node", "/app/server.js"]
+    volumes:
+      - ./gateway-stub:/app:ro
+    environment:
+      PUBLIC_BIND: 10.252.10.2
+      INTERNAL_BIND: 10.252.20.2
+      OWNER_LOGIN: owner@example.com
+      INTERNAL_KEY: sandbox-internal-key-dummy
+    ports:
+      - "127.0.0.1:18787:8787"
+    networks:
+      wa_public:
+        ipv4_address: 10.252.10.2
+      wa_internal:
+        ipv4_address: 10.252.20.2
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://10.252.10.2:8787/healthz"]
+      interval: 3s
+      retries: 20
+
+  workload-b:
+    <<: *hardened-workload
+    image: node:24-alpine
+    command: ["node", "/app/server.js"]
+    volumes:
+      - ./workload-b-stub:/app:ro
+    environment:
+      API_TOKEN: sandbox-token-dummy
+    ports:
+      - "127.0.0.1:18932:8932"
+    networks: [wb]
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8932/api/health"]
+      interval: 3s
+      retries: 20
+
+  # Stand-in for the orchestrator: same two networks as the real one.
+  orchestrator-probe:
+    image: node:24-alpine
+    profiles: [checks]
+    command: ["node", "/probe/probe.js", "orchestrator"]
+    volumes:
+      - ./probe:/probe:ro
+    environment:
+      OWNER_LOGIN: owner@example.com
+      INTERNAL_KEY: sandbox-internal-key-dummy
+    networks: [default, wa_internal]
+
+  # Attached to the internal network only, to show that it has no route out.
+  internal-only-probe:
+    image: node:24-alpine
+    profiles: [checks]
+    command: ["node", "/probe/probe.js", "internal-only"]
+    volumes:
+      - ./probe:/probe:ro
+    networks: [wa_internal]
+
+  # Database access-control tests, run over the network with password (SCRAM) logins.
+  sql-tests:
+    image: postgres:17-alpine
+    profiles: [checks]
+    entrypoint: ["bash", "/tests/run-access-tests.sh"]
+    volumes:
+      - ../../postgres/tests:/tests:ro
+    environment:
+      PGHOST: postgres
+      PGUSER: postgres
+      PGPASSWORD: sandbox-admin-dummy
+      ORCH_PW: sandbox-orch-dummy
+      APP_PW: sandbox-app-dummy
+      GW_PW: sandbox-gw-dummy
+    networks: [default]
+
+networks:
+  default: {}
+  wa_public:
+    ipam:
+      config:
+        - subnet: 10.252.10.0/29
+          ip_range: 10.252.10.4/30
+  wa_internal:
+    internal: true
+    ipam:
+      config:
+        - subnet: 10.252.20.0/28
+          ip_range: 10.252.20.8/29
+  wb:
+    ipam:
+      config:
+        - subnet: 10.252.30.0/29

@@ -1,0 +1,8 @@
+# Provenance: reconstructed. Settings from the record: zstd compression, half of RAM,
+# priority 100. Install: /etc/default/zramswap (package zram-tools), then
+# `sudo systemctl restart zramswap`.
+# The installer's disk swap stays as a last resort at a lower priority (-2), so compressed
+# RAM is always used first. Swapping to a spinning disk on this CPU stalls the whole system.
+ALGO=zstd
+PERCENT=50
+PRIORITY=100

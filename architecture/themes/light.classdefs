@@ -1,0 +1,14 @@
+
+    %% Provenance: illustrative. Light-mode colours, appended by render.sh.
+    classDef who fill:#ddf4ff,stroke:#54aeff,color:#1f2328
+    classDef gate fill:#fff8c5,stroke:#d4a72c,color:#1f2328
+    classDef work fill:#dafbe1,stroke:#4ac26b,color:#1f2328
+    classDef data fill:#fbefff,stroke:#c297ff,color:#1f2328
+    classDef ext fill:#f6f8fa,stroke:#8c959f,color:#1f2328
+    classDef safe fill:#ffebe9,stroke:#ff8182,color:#1f2328
+    classDef custody fill:#fff8c5,stroke:#d4a72c,color:#1f2328
+    classDef store fill:#ddf4ff,stroke:#54aeff,color:#1f2328
+    classDef verify fill:#dafbe1,stroke:#4ac26b,color:#1f2328
+    classDef legend fill:#ffffff,stroke:#d0d7de,color:#1f2328
+
+    classDef invisible fill:none,stroke:none

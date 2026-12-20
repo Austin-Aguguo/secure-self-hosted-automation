@@ -1,0 +1,148 @@
+# Provenance: reconstructed. Rebuilt from the platform's written build record, not copied from
+# the deployed file. Every setting below is one the record states, except where a comment says
+# otherwise. Service, network, variable and path names are generalised (see docs/provenance.md).
+#
+# Validate without starting anything:
+#   docker compose -f compose/compose.yml --env-file compose/.env.example config --quiet
+# Never run `config` without --quiet against a real .env: it prints every secret.
+
+name: platform
+
+# Hardening baseline. Applied to the two Node workloads only. The orchestrator (n8n) and
+# PostgreSQL run on their stock images without this block; see compose/README.md.
+x-hardened-workload: &hardened-workload
+  user: node                       # uid 1000, never root
+  read_only: true                  # immutable root filesystem
+  tmpfs:
+    - /tmp:size=8m
+  cap_drop: [ALL]
+  security_opt:
+    - no-new-privileges:true
+  init: true
+  mem_limit: 128m
+  cpus: 0.5
+  restart: unless-stopped
+
+services:
+  postgres:
+    # pgvector build of PostgreSQL 17, pinned to the pg17 image line (not a patch tag).
+    image: pgvector/pgvector:${POSTGRES_IMAGE_TAG}
+    restart: unless-stopped
+    command: ["postgres", "-c", "shared_buffers=128MB", "-c", "max_connections=50"]
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      ORCHESTRATOR_DB_PASSWORD: ${ORCHESTRATOR_DB_PASSWORD}   # read by the init script
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ../postgres/initdb:/docker-entrypoint-initdb.d:ro
+    networks: [default, wa_internal]
+    # No `ports:`. PostgreSQL is never published to the host, the LAN or the internet.
+
+  n8n:
+    image: n8nio/n8n:${N8N_VERSION}     # exact version, never "latest"
+    restart: unless-stopped
+    depends_on: [postgres]
+    ports:
+      - "127.0.0.1:5678:5678"          # loopback only; reached through the overlay proxy
+    environment:
+      GENERIC_TIMEZONE: ${TZ}
+      TZ: ${TZ}
+      N8N_ENCRYPTION_KEY: ${N8N_ENCRYPTION_KEY}
+      WEBHOOK_URL: ${WEBHOOK_URL}
+      N8N_EDITOR_BASE_URL: ${N8N_EDITOR_BASE_URL}
+      N8N_SECURE_COOKIE: "true"
+      N8N_PROXY_HOPS: "1"              # one proxy hop: the overlay daemon
+      DB_TYPE: postgresdb
+      DB_POSTGRESDB_HOST: postgres
+      DB_POSTGRESDB_DATABASE: n8n
+      DB_POSTGRESDB_USER: n8n
+      DB_POSTGRESDB_PASSWORD: ${ORCHESTRATOR_DB_PASSWORD}
+      EXECUTIONS_DATA_PRUNE: "true"
+      EXECUTIONS_DATA_MAX_AGE: "336"   # hours (14 days)
+      N8N_CONCURRENCY_PRODUCTION_LIMIT: "5"
+      N8N_DIAGNOSTICS_ENABLED: "false"             # telemetry off
+      N8N_VERSION_NOTIFICATIONS_ENABLED: "false"
+      N8N_BLOCK_ENV_ACCESS_IN_NODE: "true"         # workflows cannot read environment variables
+    volumes:
+      - n8n_data:/home/node/.n8n       # assumed: the record does not describe this volume
+    networks: [default, wa_internal]
+
+  workload-a-gateway:
+    <<: *hardened-workload
+    image: node:${WA_NODE_VERSION}-alpine   # stock image, exact version
+    working_dir: /app
+    command: ["node", "server.js"]
+    volumes:
+      - ./workload-a-gateway:/app:ro         # code, read-only; standard library only, no npm
+      - ./workload-a-static:/srv/static:ro   # app files, read-only
+    environment:
+      OWNER_LOGIN: ${WA_OWNER_LOGIN}
+      ORCHESTRATOR_TO_GATEWAY_SECRET: ${WA_ORCHESTRATOR_TO_GATEWAY_SECRET}
+      GATEWAY_TO_ORCHESTRATOR_SECRET: ${WA_GATEWAY_TO_ORCHESTRATOR_SECRET}
+      GATEWAY_HC_PING_URL: ${WA_GATEWAY_HC_PING_URL}
+      STATIC_DIR: /srv/static
+      ORCHESTRATOR_BASE_URL: http://n8n:5678
+      PGHOST: postgres
+      PGDATABASE: tenant_a
+      PGUSER: tenant_a_gateway
+      PGPASSWORD: ${WA_GATEWAY_DB_PASSWORD}
+      VAPID_PUBLIC_KEY: ${WA_VAPID_PUBLIC_KEY}
+      VAPID_PRIVATE_KEY: ${WA_VAPID_PRIVATE_KEY}   # this container only; verified by count
+      VAPID_SUBJECT: ${WA_VAPID_SUBJECT}
+    ports:
+      - "127.0.0.1:8787:8787"          # tailnet-facing listener; reached only through Serve
+    networks:
+      wa_public:
+        ipv4_address: 10.250.10.2      # tailnet-facing listener binds this address only
+      wa_internal:
+        ipv4_address: 10.250.20.2      # internal listener (:8788) binds this address only
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://10.250.10.2:8787/healthz"]
+      interval: 30s
+
+  workload-b:
+    <<: *hardened-workload
+    image: node:${WB_NODE_VERSION}-alpine
+    working_dir: /app
+    command: ["node", "server/server.js"]
+    volumes:
+      - ./workload-b:/app:ro           # read-only clone of the workload's repository
+      - ./workload-b-data:/data        # the only writable mount; host folder mode 700
+    environment:
+      NODE_ENV: production
+      PORT: "8932"
+      DATA_DIR: /data
+      WB_API_TOKEN: ${WB_API_TOKEN}
+      ANTHROPIC_API_KEY: ${WB_ANTHROPIC_API_KEY}
+      GOOGLE_API_KEY: ${WB_GOOGLE_API_KEY}
+      WB_AI_MONTHLY_CAP_USD: ${WB_AI_MONTHLY_CAP_USD}
+      WB_ANTHROPIC_MODEL: ${WB_ANTHROPIC_MODEL}   # empty = the workload's default
+      WB_GOOGLE_MODEL: ${WB_GOOGLE_MODEL}
+    ports:
+      - "127.0.0.1:8932:8932"
+    networks: [wb]
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8932/api/health"]
+      interval: 30s
+
+networks:
+  default: {}
+  wa_public:
+    ipam:
+      config:
+        - subnet: 10.250.10.0/29
+          ip_range: 10.250.10.4/30     # automatic addresses .4-.7; fixed .2 sits outside
+  wa_internal:
+    internal: true                     # no route out; cannot carry a published port
+    ipam:
+      config:
+        - subnet: 10.250.20.0/28
+          ip_range: 10.250.20.8/29     # automatic addresses .8-.15; fixed .2 sits outside
+  wb:
+    ipam:
+      config:
+        - subnet: 10.250.30.0/29
+
+volumes:
+  pgdata: {}
+  n8n_data: {}

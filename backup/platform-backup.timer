@@ -1,0 +1,15 @@
+# Provenance: reconstructed. Nightly, with Persistent=true so a run missed while the host was
+# off happens at the next boot. The deployed timer uses a fixed time inside the nightly
+# maintenance window, before the automatic-reboot window; that time is not published.
+# Install: /etc/systemd/system/platform-backup.timer, then
+#   sudo systemctl daemon-reload && sudo systemctl enable --now platform-backup.timer
+
+[Unit]
+Description=Nightly platform backup
+
+[Timer]
+OnCalendar=daily
+Persistent=true
+
+[Install]
+WantedBy=timers.target

@@ -1,0 +1,10 @@
+// Provenance: reconstructed. The record states that unattended security updates are on and
+// that the host reboots automatically, inside a fixed maintenance window, when an installed
+// update requires it. The window time is deliberately not published.
+// Install: /etc/apt/apt.conf.d/52unattended-upgrades-local (package unattended-upgrades).
+//
+// Automatic reboots were only re-enabled after a warm reboot with no cable attached had
+// brought every service back unaided. Prove recovery before you automate reboots.
+
+Unattended-Upgrade::Automatic-Reboot "true";
+// Unattended-Upgrade::Automatic-Reboot-Time "HH:MM";   // set to your maintenance window

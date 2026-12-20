@@ -1,0 +1,11 @@
+# Provenance: illustrative. Install as /etc/platform-backup.conf, owner root, mode 600.
+# HC_PING_URL is a secret: anyone holding it can report false successes or failures.
+
+COMPOSE_DIR=/opt/platform
+AGE_RECIPIENTS_FILE=/etc/platform-backup.pub      # age PUBLIC key only
+RCLONE_REMOTE=offsite                             # configured with the narrowest OAuth scope
+RCLONE_FOLDER=platform-backups
+RETENTION=14d
+WB_DATA_DIR=/opt/platform/workload-b-data
+HC_PING_URL=https://monitor.example.invalid/ping/change-me
+CONFIG_DEPLOY_KEY=/root/.ssh/config-repo-deploy   # write access to one repository only

@@ -1,0 +1,77 @@
+%% Network topology: ingress, loopback bindings, container network membership, trust boundaries.
+%% Every element and every blocked path below is taken from the platform's build record.
+%% Blocked paths are ones that were tested; see evidence/access-and-isolation.md.
+%% Edge order matters: the linkStyle lines at the end colour edges by index.
+%% Key: thick amber = needs identity, secret or scoped role; thin = permitted;
+%% dotted red with a cross = blocked, and tested.
+flowchart TB
+    subgraph INTERNET["Public internet"]
+        direction LR
+        SENDER["Webhook senders"]
+        ANYONE["Any other client"]
+    end
+    subgraph TAILNET["Private overlay network: tailnet"]
+        DEV["Owner devices<br/>tailnet login checked"]
+    end
+    subgraph LAN["Home LAN"]
+        LANDEV["Other LAN devices"]
+    end
+
+    subgraph HOST["Host: Debian 13 minimal, 4 GB RAM, no inbound router ports"]
+        direction TB
+        subgraph TS["tailscaled"]
+            direction LR
+            FUNNEL["Funnel: internet-public<br/>/webhook/* path only"]
+            SERVE["Serve: tailnet-only HTTPS<br/>replaces identity headers"]
+        end
+        subgraph LOOP["Published ports, bound to 127.0.0.1 only"]
+            direction LR
+            P5678["127.0.0.1:5678"]
+            P8787["127.0.0.1:8787"]
+            P8932["127.0.0.1:8932"]
+        end
+        subgraph C_N8N["Container: orchestrator, n8n<br/>networks: default + wa_internal"]
+            N8N["n8n :5678<br/>editor, REST API, webhooks"]
+        end
+        subgraph C_GW["Container: workload A gateway<br/>networks: wa_public + wa_internal"]
+            direction TB
+            GWT["Tailnet-facing listener :8787<br/>binds wa_public address only<br/>trusts Serve identity headers"]
+            GWI["Internal listener :8788<br/>binds wa_internal address only<br/>ignores identity headers,<br/>requires shared key"]
+        end
+        subgraph C_PG["Container: PostgreSQL 17<br/>networks: default + wa_internal<br/>no published port"]
+            PG[("One database per tenant<br/>orchestrator, tenant A")]
+        end
+        subgraph C_WB["Container: workload B<br/>network: wb only"]
+            WB["Sync service :8932<br/>bearer-token API"]
+        end
+        WBDATA[("Workload B data<br/>host folder, mode 700")]
+        SSHD["Host SSH :22<br/>keys only"]
+    end
+
+    EXT["External APIs<br/>SaaS, AI providers,<br/>push services, uptime monitor"]
+
+    SENDER ==>|"HTTPS + secret header"| FUNNEL
+    DEV ==>|"WireGuard + tailnet identity"| SERVE
+    ANYONE -.-x|"editor, REST, test<br/>webhooks: not exposed"| FUNNEL
+    LANDEV -.-x|"loopback-only binding"| LOOP
+    FUNNEL -->|"/webhook/* only"| P5678
+    SERVE -->|"editor"| P5678
+    SERVE ==>|"identity headers set by Serve"| P8787
+    SERVE --> P8932
+    P5678 --> N8N
+    P8787 --> GWT
+    P8932 --> WB
+    N8N ==>|"wa_internal + shared key"| GWI
+    GWI ==>|"wa_internal, scoped role, SCRAM"| PG
+    N8N ==>|"scoped role per database"| PG
+    WB -->|"read-write mount"| WBDATA
+    N8N -->|"egress via default"| EXT
+    C_GW -->|"egress via wa_public"| EXT
+    WB -->|"egress via wb, AI on request"| EXT
+    N8N -.-x|"not on wa_public"| GWT
+    N8N -.-x|"no shared network"| WB
+    LANDEV ==>|"operator SSH, key only"| SSHD
+
+    linkStyle 0,1,6,11,12,13,20 stroke:#d4a017,stroke-width:3px
+    linkStyle 2,3,18,19 stroke:#e5534b,stroke-width:2px
+

@@ -1,0 +1,41 @@
+%% Backup and disaster recovery: what runs nightly, in order; where the ciphertext goes;
+%% who holds the decryption key; how a restore is verified.
+%% Detail: backup/README.md and docs/runbooks/restore-test.md.
+flowchart TB
+    subgraph HOST["Host: holds the age public key only"]
+        direction TB
+        TIMER["systemd timer<br/>nightly, Persistent=true"]
+        S1["Step 1: pg_dumpall, every database and role<br/>gzip, then age-encrypt to public key"]
+        S2["Step 2: workload B data folder<br/>tar, skips *.tmp, then age-encrypt"]
+        S3["Step 3: configuration snapshot<br/>compose, init scripts, workflow exports<br/>.env excluded"]
+        TIMER --> S1 --> S2 --> S3
+    end
+
+    subgraph OFF["Off-site"]
+        direction TB
+        MON["Uptime monitor<br/>start, success and fail pings"]
+        STORE[("Cloud storage<br/>ciphertext only, 14-day retention<br/>app-created-files OAuth scope")]
+        GIT[("Private Git repository<br/>deploy key for this repo only")]
+    end
+
+    subgraph CUSTODY["Key custody: never on the host"]
+        KEY["age private key<br/>password manager"]
+    end
+
+    subgraph VERIFY["Restore test: throwaway container, no network"]
+        direction TB
+        DEC["Decrypt<br/>key typed at a hidden prompt, never written to disk"]
+        CMP["Compare with live<br/>schema diff, byte-for-byte, row counts"]
+        DEC --> CMP
+    end
+
+    TIMER -->|"pings"| MON
+    S1 -->|"rclone upload"| STORE
+    S2 -->|"rclone upload"| STORE
+    S3 -->|"git push"| GIT
+    STORE -->|"download newest"| DEC
+    KEY -.->|"operator only"| DEC
+
+    class KEY custody
+    class STORE,GIT store
+    class DEC,CMP verify
