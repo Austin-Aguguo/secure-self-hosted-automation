@@ -1,5 +1,7 @@
 # Secure Self-Hosted Automation Platform
 
+[![portfolio-checks](https://github.com/Austin-Aguguo/secure-self-hosted-automation/actions/workflows/portfolio-checks.yml/badge.svg)](https://github.com/Austin-Aguguo/secure-self-hosted-automation/actions/workflows/portfolio-checks.yml)
+
 **A secure, self-hosted automation platform, built on zero-trust networking principles, that runs
 real workloads unattended on a repurposed 4 GB laptop.**
 
