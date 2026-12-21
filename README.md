@@ -24,9 +24,9 @@ it was relied on, and what has *not* been proven is listed alongside what has.
 - **About 1.0–1.25 GiB of RAM used at idle** with four containers running, leaving about 2.6 GiB free.
 - **Tenant isolation at four layers**: network, database, column and container. Cross-tenant
   database access refused in both directions; history tables that even the owner cannot rewrite.
-- **Nightly encrypted off-site backups** that the server itself cannot decrypt, and **four restore
-  tests** that matched live data (identical schemas, identical files, equal row counts).
-- **Unattended recovery**: every service returned on its own after each of four recorded reboot tests.
+- **Nightly encrypted off-site backups** that the server itself cannot decrypt, and **five restore
+  tests** that reproduced the data as it stood at backup time (identical schemas and files).
+- **Unattended recovery**: every service returned on its own after each of five recorded reboot tests.
 - **18 workload releases in under four weeks**, each with a rollback path; the deployment guard
   stopped two releases for review before anything changed.
 
