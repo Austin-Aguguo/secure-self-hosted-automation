@@ -52,6 +52,13 @@ before real data flowed (404 through Serve).
 Test 2 (phone off the tailnet) was not run for workload B because of weak mobile signal; it was
 accepted on the strength of the same test on the gateway's port.
 
+## Bindings and hardening, re-checked (21 Dec 2026)
+
+| Test | Observed |
+|---|---|
+| Listening addresses for the orchestrator, gateway, workload B and PostgreSQL ports on the host | The three published ports on `127.0.0.1` only; PostgreSQL not listening on the host |
+| Runtime settings of both Node workload containers | Both: user `node`, read-only root filesystem, all capabilities dropped, `no-new-privileges`, 128 MiB memory, 0.5 CPU, init process, restart `unless-stopped` |
+
 ## Host access (6 Oct 2026)
 SSH password and keyboard-interactive login disabled; a forced password attempt was refused.
 
@@ -59,8 +66,8 @@ SSH password and keyboard-interactive login disabled; a forced password attempt 
 - Manual tests run by the owner from the owner's own devices; results were recorded in the build
   log, not captured as raw output.
 - No independent penetration test has been carried out.
-- No automated re-testing on the live system; the scripted forms in
-  [tests/gates](../tests/gates/) have not yet been run against it.
+- No automated re-testing on the live system. The 21 Dec checks ran as equivalent one-off
+  commands; the scripts in [tests/gates](../tests/gates/) have not been run in their published form.
 
 ## Portfolio validation
 The disposable [sandbox](../demo/sandbox/) reproduces the trust-boundary and isolation behaviour

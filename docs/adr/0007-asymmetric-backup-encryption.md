@@ -25,5 +25,5 @@ restore and never written to disk.
   keeping it in the password manager; recorded in the [risk register](../governance/risk-register.md).
 - The orchestrator's own encryption key is equally critical: without it, restored credentials
   cannot be decrypted. It is held the same way.
-- Restore tests on 6 Oct, 23 Nov, 4 Dec and 15 Dec 2026 decrypted real backups this way
+- Restore tests on 6 Oct, 23 Nov, 4 Dec, 15 Dec and 21 Dec 2026 decrypted real backups this way
   ([evidence](../../evidence/backup-and-restore.md)).

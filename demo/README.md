@@ -20,7 +20,7 @@ One idea per scene, one caption per scene, no narration needed.
 | 0:46–0:60 | Isolation, proved | Sandbox | `run-checks.sh`: forged identity refused (401), other workload unreachable, internal network has no route out | "Each workload is fenced off, and the fences are tested." |
 | 0:60–0:72 | Data integrity | Sandbox | The access suite: "even the owner cannot update history"; "permission denied" lines; `passed: 27 failed: 0` | "History can't be rewritten. Not even by the owner." |
 | 0:72–0:84 | Recovery | Live | Restore test ending in `PASS restored folder identical to live, byte for byte` | "Backups are encrypted, and restores are tested." |
-| 0:84–0:90 | Close | Text card | Repository link; "0 open router ports · 4 restore tests passed · 18 releases, each with a rollback path" | "Secure Self-Hosted Automation Platform. Designed, built and run by Austin Aguguo." |
+| 0:84–0:90 | Close | Text card | Repository link; "0 open router ports · 5 restore tests passed · 18 releases, each with a rollback path" | "Secure Self-Hosted Automation Platform. Designed, built and run by Austin Aguguo." |
 
 Keep the closing numbers exactly as the [evidence](../evidence/) supports them. If a new restore
 test passes, update the count; never round up.

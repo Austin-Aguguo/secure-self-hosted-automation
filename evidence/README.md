@@ -18,12 +18,12 @@ been added that the log does not contain. Where something has not been verified,
 
 | Area | Strongest result | Last verified | Record |
 |---|---|---|---|
-| Resource use | 1.0–1.25 GiB used of 3.7 GiB at idle with four containers | 7 Dec 2026 (host total) | [resource-utilisation.md](resource-utilisation.md) |
+| Resource use | About 1.0–1.25 GiB used of 3.7 GiB at idle with four containers | 21 Dec 2026 | [resource-utilisation.md](resource-utilisation.md) |
 | Network exposure and isolation | Only `/webhook/*` answers from the internet, and refuses without its secret (403) | 25 Nov 2026 | [access-and-isolation.md](access-and-isolation.md) |
 | Identity trust boundary | Forged identity header replaced by the real one; internal listener 401 without key | 25 Nov 2026 | [access-and-isolation.md](access-and-isolation.md) |
 | Database privileges | Cross-database access refused both ways; column and table grants enforced | 15 Dec 2026 | [database-controls.md](database-controls.md) |
 | Append-only integrity | Non-test delete refused and rolled back; immutable columns refused | 15 Dec 2026 | [database-controls.md](database-controls.md) |
-| Secret confinement | Push signing key present in 1 container of 4; start-up logs free of secrets | 15 Dec 2026 | [secret-confinement.md](secret-confinement.md) |
-| Backup restoration | 4 restore tests matching live: identical schemas, identical files, equal row counts | 15 Dec 2026 | [backup-and-restore.md](backup-and-restore.md) |
-| Unattended reboot recovery | All four containers back unaided; proxy configuration intact | 7 Dec 2026 | [reboot-recovery.md](reboot-recovery.md) |
+| Secret confinement | Six secrets each present in exactly one container, its owner; start-up logs free of secrets | 21 Dec 2026 | [secret-confinement.md](secret-confinement.md) |
+| Backup restoration | 5 restore tests: identical schemas and files; unattended nightly backups confirmed | 21 Dec 2026 | [backup-and-restore.md](backup-and-restore.md) |
+| Unattended reboot recovery | All four containers back unaided and healthy; proxy configuration intact | 21 Dec 2026 | [reboot-recovery.md](reboot-recovery.md) |
 | Guarded deployment | 2 releases stopped before any change; a stale process caught by a negative test | 9 Dec 2026 | [release-assurance.md](release-assurance.md) |
