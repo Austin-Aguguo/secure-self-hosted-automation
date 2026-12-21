@@ -8,4 +8,5 @@ RCLONE_FOLDER=platform-backups
 RETENTION=14d
 WB_DATA_DIR=/opt/platform/workload-b-data
 HC_PING_URL=https://monitor.example.invalid/ping/change-me
-CONFIG_DEPLOY_KEY=/root/.ssh/config-repo-deploy   # write access to one repository only
+CONFIG_REPO_DIR=/root/platform-config             # separate clone of the private configuration repository
+CONFIG_DEPLOY_KEY=/root/.ssh/config-repo-deploy   # write access to that one repository only

@@ -8,7 +8,7 @@ names generalised. It is not a copy of the live file ([provenance](../docs/prove
 
 | Service | Image pinning | Networks | Published | Hardening baseline | Limits | Health |
 |---|---|---|---|---|---|---|
-| `postgres` | `pg17` image line | `default`, `wa_internal` | Never | No (stock image) | `shared_buffers=128MB`, `max_connections=50` | — |
+| `postgres` | `pg17` image line | `default`, `wa_internal` | Never | No (stock image) | `shared_buffers=128MB`, `max_connections=50` | Docker healthcheck |
 | `n8n` | Exact version | `default`, `wa_internal` | `127.0.0.1:5678` | No (stock image) | 5 concurrent production runs | External heartbeat |
 | `workload-a-gateway` | Exact Node 24 release | `wa_public`, `wa_internal` | `127.0.0.1:8787` | Yes | 128 MB, 0.5 CPU | Docker healthcheck + external check |
 | `workload-b` | Exact Node 24 release | `wb` | `127.0.0.1:8932` | Yes | 128 MB, 0.5 CPU | Docker healthcheck only |
