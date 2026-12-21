@@ -22,7 +22,7 @@ is missing or disagrees with this register.
 
 | File | Class | Notes |
 |---|---|---|
-| `compose/compose.yml` | reconstructed | Service, network and variable names generalised; one volume assumed (marked) |
+| `compose/compose.yml` | reconstructed | Service, network and variable names generalised; one volume and the database health-check command assumed (marked) |
 | `compose/.env.example` | illustrative | Names only; placeholder values |
 | `postgres/initdb/01-orchestrator-db.sh` | reconstructed | Includes a `REVOKE` that was applied by hand on the live system |
 | `postgres/tenant-template/10-roles-and-database.sql` | adapted | Role model of the tenant database |
@@ -39,7 +39,7 @@ is missing or disagrees with this register.
 | `host/apt/52unattended-upgrades-local` | reconstructed | Reboot time withheld |
 | `host/modprobe.d/blacklist-failed-nic.conf` | illustrative | Module name replaced with a placeholder |
 | `backup/platform-backup.sh` | reconstructed | |
-| `backup/platform-config-backup.sh` | reconstructed | Export-and-copy mechanism is a reconstruction |
+| `backup/platform-config-backup.sh` | reconstructed | Shape checked against the live job's log on 21 Dec 2026; the file-copy step is reconstructed |
 | `backup/platform-backup.conf.example` | illustrative | |
 | `backup/platform-backup.service` | reconstructed | |
 | `backup/platform-backup.timer` | reconstructed | Real time withheld; `daily` shown |

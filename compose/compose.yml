@@ -37,6 +37,11 @@ services:
       - ../postgres/initdb:/docker-entrypoint-initdb.d:ro
     networks: [default, wa_internal]
     # No `ports:`. PostgreSQL is never published to the host, the LAN or the internet.
+    healthcheck:
+      # Present on the live system (reported healthy on 21 Dec 2026); its exact command is
+      # not recorded. pg_isready is the conventional check for this image.
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 30s
 
   n8n:
     image: n8nio/n8n:${N8N_VERSION}     # exact version, never "latest"
